@@ -1,42 +1,99 @@
-# Spareroom scraper
+# SpareRoom Scraper
 
-A web scraper that performs an 'advanced' search in Spareroom and sends an email with a list of results.
+A powerful Python tool to scrape property listings from SpareRoom.co.uk. It supports replicating specific searches, filtering results, and exporting detailed data to CSV.
 
-It reads a configuration file and generates a payload to be used for scraping the spareroom endpoints.
+**Note:** This tool is for educational purposes. Please respect SpareRoom's terms of service and robots.txt.
 
-Please note that this has been created only for educational purposes and I am not familiar with
-Spareroom's policies. The urls used for scraping are explicitly dissalowed by the robots.txt of
-of the website, thus use it politely and at your own risk!
+## Features
 
-### Requirements
+- **Direct Search Replication**: Replicate a specific search using its ID from the URL.
+- **Detailed Data Extraction**: Scrapes Rent, Deposit, Availability, Minimum Term, Bills Included status, and more.
+- **CSV Export**: Automatically saves all results to `results.csv`.
+- **Pagination**: Scrape as many pages as needed (customizable limit).
+- **Email Notifications**: Optionally email the results to yourself (requires configuration).
 
-1. Python (3.5.0)
-2. beautifulsoup4 (4.6.0)
+## Installation
 
-### Installing
+1. **Clone the repository**:
 
-These instructions will get you a copy of the project up and running on your local machine.
+    ```bash
+    git clone https://github.com/yourusername/spareroom-scraper.git
+    cd spareroom-scraper
+    ```
 
-1. Create a python virtual environment with virtualenv
-2. Install Python 3.5.0 or above
-3. Clone the repository to a local directory inside the new virtual environment
-4. Use pip to install the required libraries from requirements.txt
+2. **Create a Virtual Environment** (Recommended):
 
-### Getting Started
+    ```bash
+    python3 -m venv env
+    source env/bin/activate
+    ```
 
-1. Alter the payload_config.ini file with your search criteria (Have a look at Sparerooms 'Advanced Search' to help you understand the values of each attribute)
-2. Configure emailer_config.ini with your gmail authentication details
+3. **Install Dependencies**:
 
-### Usage
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-Navigate to the root directory of the project (spareroom-scraper/) and run the executable as:
+## Usage
 
+### 1. The Interactive Workflow (Recommended)
+
+For the best experience, use the provided Quarto notebook `scraping_workflow.qmd`. It handles setup, configuration, execution, and data analysis in one place.
+
+- Open `scraping_workflow.qmd` in **VS Code** (with the **Quarto** extension).
+- Or run it via command line if you have quarto installed:
+
+  ```bash
+  quarto preview scraping_workflow.qmd
+  ```
+
+### 2. Command Line Interface
+
+You can run the scraper directly from the terminal.
+
+#### Basic Search (using config file)
+
+```bash
+python main.py spareroomScraper/conf/payload_config.ini
 ```
-bin/scrape spareroomScraper/conf/payload_config.ini
+
+#### Replicate a Specific Search
+
+If you have a search URL like `https://www.spareroom.co.uk/flatshare/?search_id=123456789`, you can tell the scraper to use that exact search ID:
+
+```bash
+python main.py spareroomScraper/conf/payload_config.ini --search_id 123456789
 ```
 
-You can create your own payload_config.ini files for separate searches.
+#### Scrape Multiple Pages
 
-### Authors
+By default, it scrapes only the first page (10 results). Use `-p` to scrape more:
 
-* **Christos Liontos**
+```bash
+# Scrape 5 pages (approx 50 results)
+python main.py spareroomScraper/conf/payload_config.ini --search_id 123456789 -p 5
+```
+
+## Output Format (`results.csv`)
+
+The scraper generates a `results.csv` file in the root directory containing:
+
+- **URL**: Direct link to the listing.
+- **Title**: Listing title.
+- **Description**: Full text description.
+- **Price/Rent**: Monthly or weekly rent.
+- **Deposit**: Deposit amount.
+- **Availability**: Date the room is available.
+- **Terms**: Min/Max tenancy length.
+- **Bills**: Whether bills are included.
+- And many other details (Amenities, Household demographics, etc.)
+
+## Configuration
+
+- **Search Criteria**: Edit `spareroomScraper/conf/payload_config.ini` to change the default search parameters (location, price range, etc.) if not using `--search_id`.
+- **Email Alerts**: To use email notifications, rename `emailer_config.ini.example` (if present) to `emailer_config.ini` and add your SMTP details. *Note: Gmail now requires App Passwords.*
+
+## Authors
+
+* **Christos Liontos** (Original Author)
+- [Your Name/Username] (Refactoring & Enhancements)

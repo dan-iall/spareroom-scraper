@@ -1,0 +1,95 @@
+---
+title: "SpareRoom Scraping Workflow"
+format: html
+jupyter: python3
+---
+
+# 1. Setup
+
+First, we need to ensure all dependencies are installed. We'll use the `requirements.txt` file in the repository.
+
+```{python}
+import sys
+import subprocess
+
+# Install requirements
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+
+import pandas as pd
+import os
+print("Dependencies installed and imported.")
+```
+
+# 2. Configuration
+
+Set your search parameters here. We are using a Search ID to replicate a specific search.
+
+```{python}
+# The ID from your SpareRoom search URL
+SEARCH_ID = "1396006348" 
+
+# How many pages to scrape (10 results per page)
+PAGES_TO_SCRAPE = 5
+
+print(f"configured to scrape {PAGES_TO_SCRAPE} pages for Search ID: {SEARCH_ID}")
+```
+
+# 3. Execution
+
+Run the scraper using the configured parameters. This will fetch the listing URLs and then visit each page to extract detailed information.
+
+```{python}
+#| output: true
+
+# Construct the command
+command = [
+    sys.executable, 
+    "main.py", 
+    "spareroomScraper/conf/payload_config.ini", 
+    "--search_id", SEARCH_ID, 
+    "-p", str(PAGES_TO_SCRAPE)
+]
+
+print(f"Running command: {' '.join(command)}")
+
+# Execute the scraper
+try:
+    subprocess.run(command, check=True)
+    print("\nScraping successful!")
+except subprocess.CalledProcessError as e:
+    print(f"\nError running scraper: {e}")
+```
+
+# 4. Analysis
+
+Load the generated `results.csv` into a pandas DataFrame for analysis.
+
+```{python}
+# Check if results file exists
+if os.path.exists("results.csv"):
+    df = pd.read_csv("results.csv")
+    
+    # Display basic info
+    print(f"Loaded {len(df)} listings.")
+    print("\nColumns found:", df.columns.tolist())
+    
+    # Show the first few rows
+    display(df.head())
+else:
+    print("results.csv not found. Did the scraper run successfully?")
+```
+
+# 5. Further Exploration
+
+You can now use `df` to filter and analyze the listings.
+
+```{python}
+# Example: Filter for listings under £800 pcm (if price column exists and is numeric)
+# Note: Price column might need cleaning (removing '£' and 'pcm')
+
+# Display listings with 'Bills included'
+if 'Bills included' in df.columns:
+    bills_inc = df[df['Bills included'] == 'Yes']
+    print(f"\nFound {len(bills_inc)} listings with bills included.")
+    display(bills_inc[['title', 'url']].head())
+```

@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>SpareRoom Scraping Workflow</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="scraping_workflow_files/libs/clipboard/clipboard.min.js"></script>
+<script src="scraping_workflow_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="scraping_workflow_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="scraping_workflow_files/libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="scraping_workflow_files/libs/quarto-html/popper.min.js"></script>
+<script src="scraping_workflow_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="scraping_workflow_files/libs/quarto-html/anchor.min.js"></script>
+<link href="scraping_workflow_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="scraping_workflow_files/libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="scraping_workflow_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="scraping_workflow_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="scraping_workflow_files/libs/bootstrap/bootstrap-1e118674f8eeaf0dc11d6faf9a2d8791.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">SpareRoom Scraping Workflow</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="setup" class="level1">
+<h1>1. Setup</h1>
+<p>First, we need to ensure all dependencies are installed. We’ll use the <code>requirements.txt</code> file in the repository.</p>
+<div id="652b1d67" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> subprocess</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Install requirements</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>subprocess.check_call([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-r"</span>, <span class="st">"requirements.txt"</span>])</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Dependencies installed and imported."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<div class="ansi-escaped-output">
+<pre>Collecting beautifulsoup4==4.6.0 (from -r requirements.txt (line 1))
+
+  Using cached beautifulsoup4-4.6.0-py3-none-any.whl.metadata (1.1 kB)
+
+Collecting certifi==2017.11.5 (from -r requirements.txt (line 2))
+
+  Using cached certifi-2017.11.5-py2.py3-none-any.whl.metadata (2.5 kB)
+
+Collecting chardet==3.0.4 (from -r requirements.txt (line 3))
+
+  Using cached chardet-3.0.4-py2.py3-none-any.whl.metadata (3.2 kB)
+
+Collecting idna==2.6 (from -r requirements.txt (line 4))
+
+  Using cached idna-2.6-py2.py3-none-any.whl.metadata (8.9 kB)
+
+Collecting requests==2.20.0 (from -r requirements.txt (line 5))
+
+  Using cached requests-2.20.0-py2.py3-none-any.whl.metadata (5.6 kB)
+
+Requirement already satisfied: pandas in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from -r requirements.txt (line 6)) (2.3.3)
+
+Collecting urllib3&lt;1.25,&gt;=1.21.1 (from requests==2.20.0-&gt;-r requirements.txt (line 5))
+
+  Downloading urllib3-1.24.3-py2.py3-none-any.whl.metadata (36 kB)
+
+Requirement already satisfied: numpy&gt;=1.23.2 in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from pandas-&gt;-r requirements.txt (line 6)) (1.26.4)
+
+Requirement already satisfied: python-dateutil&gt;=2.8.2 in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from pandas-&gt;-r requirements.txt (line 6)) (2.9.0.post0)
+
+Requirement already satisfied: pytz&gt;=2020.1 in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from pandas-&gt;-r requirements.txt (line 6)) (2025.2)
+
+Requirement already satisfied: tzdata&gt;=2022.7 in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from pandas-&gt;-r requirements.txt (line 6)) (2025.2)
+
+Requirement already satisfied: six&gt;=1.5 in /Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages (from python-dateutil&gt;=2.8.2-&gt;pandas-&gt;-r requirements.txt (line 6)) (1.17.0)
+
+Downloading beautifulsoup4-4.6.0-py3-none-any.whl (86 kB)
+
+Downloading certifi-2017.11.5-py2.py3-none-any.whl (330 kB)
+
+Downloading chardet-3.0.4-py2.py3-none-any.whl (133 kB)
+
+Downloading idna-2.6-py2.py3-none-any.whl (56 kB)
+
+Downloading requests-2.20.0-py2.py3-none-any.whl (60 kB)
+
+Downloading urllib3-1.24.3-py2.py3-none-any.whl (118 kB)
+
+Installing collected packages: idna, chardet, certifi, beautifulsoup4, urllib3, requests
+
+
+  Attempting uninstall: idna
+
+
+    Found existing installation: idna 3.11
+
+
+    Uninstalling idna-3.11:
+
+
+      Successfully uninstalled idna-3.11
+
+
+  Attempting uninstall: certifi
+
+
+    Found existing installation: certifi 2025.11.12
+
+
+    Uninstalling certifi-2025.11.12:
+
+
+      Successfully uninstalled certifi-2025.11.12
+
+
+  Attempting uninstall: beautifulsoup4
+
+
+    Found existing installation: beautifulsoup4 4.14.3
+
+
+    Uninstalling beautifulsoup4-4.14.3:
+
+
+      Successfully uninstalled beautifulsoup4-4.14.3
+
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+  Attempting uninstall: urllib3
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+    Found existing installation: urllib3 2.5.0
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+    Uninstalling urllib3-2.5.0:
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+      Successfully uninstalled urllib3-2.5.0
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+
+  Attempting uninstall: requests
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+    Found existing installation: requests 2.32.5
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+    Uninstalling requests-2.32.5:
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+      Successfully uninstalled requests-2.32.5
+
+   <span style="color:rgb(249,38,114)">━━━━━━━━━━━━━━━━━━━━</span><span style="color:rgb(58,58,58)">╺</span><span style="color:rgb(58,58,58)">━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">3/6</span> [beautifulsoup4]
+   <span style="color:rgb(114,156,31)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-green-fg">6/6</span> [requests]
+
+
+Successfully installed beautifulsoup4-4.6.0 certifi-2017.11.5 chardet-3.0.4 idna-2.6 requests-2.20.0 urllib3-1.24.3
+
+Dependencies installed and imported.
+</pre>
+</div>
+</div>
+<div class="cell-output cell-output-stderr">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+
+jupyterlab-server 2.28.0 requires requests&gt;=2.31, but you have requests 2.20.0 which is incompatible.
+
+anyio 4.10.0 requires idna&gt;=2.8, but you have idna 2.6 which is incompatible.</span><span class="ansi-red-fg">
+
+</span></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="configuration" class="level1">
+<h1>2. Configuration</h1>
+<p>Set your search parameters here. We are using a Search ID to replicate a specific search.</p>
+<div id="01670a76" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The ID from your SpareRoom search URL</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>SEARCH_ID <span class="op">=</span> <span class="st">"1396006348"</span> </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># How many pages to scrape (10 results per page)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>PAGES_TO_SCRAPE <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"configured to scrape </span><span class="sc">{</span>PAGES_TO_SCRAPE<span class="sc">}</span><span class="ss"> pages for Search ID: </span><span class="sc">{</span>SEARCH_ID<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>configured to scrape 5 pages for Search ID: 1396006348</code></pre>
+</div>
+</div>
+</section>
+<section id="execution" class="level1">
+<h1>3. Execution</h1>
+<p>Run the scraper using the configured parameters. This will fetch the listing URLs and then visit each page to extract detailed information.</p>
+<div id="fd04cf9d" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Construct the command</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>command <span class="op">=</span> [</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    sys.executable, </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"main.py"</span>, </span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spareroomScraper/conf/payload_config.ini"</span>, </span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"--search_id"</span>, SEARCH_ID, </span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"-p"</span>, <span class="bu">str</span>(PAGES_TO_SCRAPE)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Running command: </span><span class="sc">{</span><span class="st">' '</span><span class="sc">.</span>join(command)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Execute the scraper</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    subprocess.run(command, check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Scraping successful!"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> subprocess.CalledProcessError <span class="im">as</span> e:</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">Error running scraper: </span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Running command: /Users/dan.brm/Desktop/antigravity/env/bin/python main.py spareroomScraper/conf/payload_config.ini --search_id 1396006348 -p 5
+Using provided search_id: 1396006348
+Fetching search results...
+
+Error running scraper: Command '['/Users/dan.brm/Desktop/antigravity/env/bin/python', 'main.py', 'spareroomScraper/conf/payload_config.ini', '--search_id', '1396006348', '-p', '5']' returned non-zero exit status 1.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Traceback (most recent call last):
+  File "/Users/dan.brm/Desktop/antigravity/spareroom-scraper/main.py", line 32, in &lt;module&gt;
+    new_search.search()
+  File "/Users/dan.brm/Desktop/antigravity/spareroom-scraper/spareroomScraper/search.py", line 245, in search
+    for advert_url in self._get_all_adverts_urls(response):
+  File "/Users/dan.brm/Desktop/antigravity/spareroom-scraper/spareroomScraper/search.py", line 157, in _get_all_adverts_urls
+    page = BeautifulSoup(response.content, 'html.parser')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/__init__.py", line 228, in __init__
+    self._feed()
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/__init__.py", line 289, in _feed
+    self.builder.feed(self.markup)
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/builder/_htmlparser.py", line 215, in feed
+    parser.feed(markup)
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/html/parser.py", line 141, in feed
+    self.goahead(0)
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/html/parser.py", line 229, in goahead
+    k = self.parse_html_declaration(i)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/html/parser.py", line 342, in parse_html_declaration
+    self.handle_decl(rawdata[i+2:gtpos])
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/builder/_htmlparser.py", line 160, in handle_decl
+    self.soup.endData(Doctype)
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/__init__.py", line 365, in endData
+    self.object_was_parsed(o)
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/__init__.py", line 370, in object_was_parsed
+    previous_element = most_recent_element or self._most_recent_element
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 1054, in __getattr__
+    return self.find(tag)
+           ^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 1292, in find
+    l = self.find_all(name, attrs, recursive, text, 1, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 1313, in find_all
+    return self._find_all(name, attrs, text, limit, generator, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 528, in _find_all
+    strainer = SoupStrainer(name, attrs, text, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 1610, in __init__
+    self.text = self._normalize_search_value(text)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dan.brm/Desktop/antigravity/env/lib/python3.11/site-packages/bs4/element.py", line 1615, in _normalize_search_value
+    if (isinstance(value, str) or isinstance(value, collections.Callable) or hasattr(value, 'match')
+                                                    ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'collections' has no attribute 'Callable'</code></pre>
+</div>
+</div>
+</section>
+<section id="analysis" class="level1">
+<h1>4. Analysis</h1>
+<p>Load the generated <code>results.csv</code> into a pandas DataFrame for analysis.</p>
+<div id="8cb4623d" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check if results file exists</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> os.path.exists(<span class="st">"results.csv"</span>):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pd.read_csv(<span class="st">"results.csv"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Display basic info</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Loaded </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">}</span><span class="ss"> listings."</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Columns found:"</span>, df.columns.tolist())</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Show the first few rows</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    display(df.head())</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"results.csv not found. Did the scraper run successfully?"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Loaded 11 listings.
+
+Columns found: ['url', 'title', '#\n        \n        \n          housemates', '#\n        flatmates', 'Age', 'Ages', 'Any pets', 'Available', 'Balcony/roof terrace', 'Bills included', 'Broadband included', 'Couples OK', 'Deposit', 'Deposit(Room 1)', 'Deposit(Room 2)', 'Disabled access', 'Furnishings', 'Garage', 'Garden/patio', 'Gender', 'Interests', 'Language', 'Living room', 'Max age', 'Maximum term', 'Min age', 'Minimum term', 'Nationality', 'Occupation', 'Parking', 'Pets OK', 'References', 'Smoker', 'Smoking OK', 'Total # rooms', 'Vegetarian/vegan', 'description', '£1,150 pcm', '£170 pw', '£700 pcm', '£750 pcm', '£800 pcm', '£850 pcm', '£875 pcm', '£885 pcm', '£900 pcm', '£950 pcm', '£990 pcm']</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">url</th>
+<th data-quarto-table-cell-role="th">title</th>
+<th data-quarto-table-cell-role="th">#\n \n \n housemates</th>
+<th data-quarto-table-cell-role="th">#\n flatmates</th>
+<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Ages</th>
+<th data-quarto-table-cell-role="th">Any pets</th>
+<th data-quarto-table-cell-role="th">Available</th>
+<th data-quarto-table-cell-role="th">Balcony/roof terrace</th>
+<th data-quarto-table-cell-role="th">Bills included</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">£170 pw</th>
+<th data-quarto-table-cell-role="th">£700 pcm</th>
+<th data-quarto-table-cell-role="th">£750 pcm</th>
+<th data-quarto-table-cell-role="th">£800 pcm</th>
+<th data-quarto-table-cell-role="th">£850 pcm</th>
+<th data-quarto-table-cell-role="th">£875 pcm</th>
+<th data-quarto-table-cell-role="th">£885 pcm</th>
+<th data-quarto-table-cell-role="th">£900 pcm</th>
+<th data-quarto-table-cell-role="th">£950 pcm</th>
+<th data-quarto-table-cell-role="th">£990 pcm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+<td>Premium Home for Working Professionals</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>Available now</td>
+<td>NaN</td>
+<td>Yes</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>double</td>
+<td>double</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+<td>Amazing room super clean</td>
+<td>NaN</td>
+<td>2.0</td>
+<td>NaN</td>
+<td>21 to 46</td>
+<td>No</td>
+<td>Available now</td>
+<td>No</td>
+<td>Yes</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>double</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+<td>En-suite Single room to rent</td>
+<td>4.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>35 to 40</td>
+<td>No</td>
+<td>Available now</td>
+<td>NaN</td>
+<td>Yes</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>double En suite</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+<td>Double Room Available</td>
+<td>NaN</td>
+<td>1.0</td>
+<td>56.0</td>
+<td>NaN</td>
+<td>No</td>
+<td>Available now</td>
+<td>No</td>
+<td>Yes</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>double</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+<td>Newly Refurbished Double Room</td>
+<td>NaN</td>
+<td>2.0</td>
+<td>NaN</td>
+<td>25 to 35</td>
+<td>No</td>
+<td>31st Dec 2025</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>...</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>double</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+<p>5 rows × 48 columns</p>
+</div>
+</div>
+</div>
+</section>
+<section id="further-exploration" class="level1">
+<h1>5. Further Exploration</h1>
+<p>You can now use <code>df</code> to filter and analyze the listings.</p>
+<div id="558c5bda" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: Filter for listings under £800 pcm (if price column exists and is numeric)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Note: Price column might need cleaning (removing '£' and 'pcm')</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Display listings with 'Bills included'</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">'Bills included'</span> <span class="kw">in</span> df.columns:</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    bills_inc <span class="op">=</span> df[df[<span class="st">'Bills included'</span>] <span class="op">==</span> <span class="st">'Yes'</span>]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">Found </span><span class="sc">{</span><span class="bu">len</span>(bills_inc)<span class="sc">}</span><span class="ss"> listings with bills included."</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    display(bills_inc[[<span class="st">'title'</span>, <span class="st">'url'</span>]].head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Found 10 listings with bills included.</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">title</th>
+<th data-quarto-table-cell-role="th">url</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Premium Home for Working Professionals</td>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Amazing room super clean</td>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>En-suite Single room to rent</td>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Double Room Available</td>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Newly Refurbished Double Room</td>
+<td>https://www.spareroom.co.uk//flatshare/flatsha...</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
